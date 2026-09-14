@@ -479,6 +479,94 @@ void handleDrawPixel(String args) {
   drawPixel(x, y, color);
 }
 
+// Display a filled rectangle at (x, y) with fixed size 16x8 pixels
+void displayPrintRect(int x, int y) {
+  if (!oledInitialized) {
+    initDisplay();
+  }
+  oled.fillRect(x, y, 16, 8, 1);
+  Serial.printf("[DISPLAYPRINTRECT] Drew rectangle at (%d, %d)\n", x, y);
+}
+
+// Handle DISPLAYPRINTRECT command
+// Format: DISPLAYPRINTRECT x, y
+// Draws a filled 16x8 pixel rectangle at position (x, y)
+// Example: DISPLAYPRINTRECT 0, 0
+void handleDisplayPrintRect(String args) {
+  args.trim();
+  
+  // Parse comma-separated values
+  int firstComma = args.indexOf(',');
+  if (firstComma == -1) {
+    Serial.println("[DISPLAYPRINTRECT] Error: Expected format: DISPLAYPRINTRECT x, y");
+    return;
+  }
+  
+  String xStr = args.substring(0, firstComma);
+  String yStr = args.substring(firstComma + 1);
+  
+  xStr.trim();
+  yStr.trim();
+  
+  // Parse coordinates
+  int x = evalNumber(xStr);
+  int y = evalNumber(yStr);
+  
+  Serial.printf("[DISPLAYPRINTRECT] Drawing rectangle at (%d, %d)\n", x, y);
+  
+  // Draw the rectangle
+  displayPrintRect(x, y);
+}
+
+// Display a bitmap pattern as a grid of 16x8 pixel rectangles
+// Input: String of 64 characters (0 or 1) representing 8x8 grid
+// Position i: row = i/8, col = i%8 -> x = col*16, y = row*8
+// Every '1' draws a rectangle at that position, '0' is skipped
+// Example: "1000000001000000001000000001010000000000000000000000000000000000"
+void displayBitmap(const String& bitmapStr) {
+  if (bitmapStr.length() != 64) {
+    Serial.printf("[DISPLAYBITMAP] Error: Bitmap string must be exactly 64 characters, got %d\n", bitmapStr.length());
+    return;
+  }
+  
+  if (!oledInitialized) {
+    initDisplay();
+  }
+  
+  for (int i = 0; i < 64; i++) {
+    if (bitmapStr[i] == '1') {
+      int row = i / 8;
+      int col = i % 8;
+      int x = col * 16;
+      int y = row * 8;
+      displayPrintRect(x, y);
+      Serial.printf("[DISPLAYBITMAP] Position %d -> Row: %d, Col: %d -> X: %d, Y: %d\n", i, row, col, x, y);
+    }
+  }
+  
+  // Refresh display
+  oled.display();
+  Serial.println("[DISPLAYBITMAP] Bitmap drawn and display refreshed");
+}
+
+// Handle DISPLAYBITMAP command
+// Format: DISPLAYBITMAP "bitmapstring"
+// Draws a bitmap pattern on display (8x8 grid of 16x8 pixel rectangles)
+// Example: DISPLAYBITMAP "1000000001000000001000000001010000000000000000000000000000000000"
+void handleDisplayBitmap(String args) {
+  args.trim();
+  
+  // Remove quotes if present
+  if (args.startsWith("\"") && args.endsWith("\"")) {
+    args = args.substring(1, args.length() - 1);
+  } else if (args.startsWith("'") && args.endsWith("'")) {
+    args = args.substring(1, args.length() - 1);
+  }
+  
+  Serial.printf("[DISPLAYBITMAP] Processing bitmap string (%d chars): %s\n", args.length(), args.c_str());
+  displayBitmap(args);
+}
+
 // ============================================================================
 // BITMAP SYSTEM
 // ============================================================================

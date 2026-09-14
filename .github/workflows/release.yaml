@@ -30,9 +30,12 @@ jobs:
       - name: Rename firmware
         run: |
           cp .pio/build/sensebox_mcu_esp32s2/firmware.bin firmware-${{ github.ref_name }}.bin
+          cp .pio/build/sensebox_mcu_esp32s2/mergedOTA.bin merged-basic-${{ github.ref_name }}.bin
 
       - name: Create checksum
-        run: sha256sum firmware-${{ github.ref_name }}.bin > firmware-${{ github.ref_name }}.bin.sha256
+        run: |
+          sha256sum firmware-${{ github.ref_name }}.bin > firmware-${{ github.ref_name }}.bin.sha256
+          sha256sum merged-basic-${{ github.ref_name }}.bin > merged-basic-${{ github.ref_name }}.bin.sha256
 
       - name: Create Release and upload asset
         uses: softprops/action-gh-release@v2
@@ -41,3 +44,5 @@ jobs:
           files: |
             firmware-${{ github.ref_name }}.bin
             firmware-${{ github.ref_name }}.bin.sha256
+            merged-basic-${{ github.ref_name }}.bin
+            merged-basic-${{ github.ref_name }}.bin.sha256
