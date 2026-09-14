@@ -21,7 +21,15 @@ def after_build(source, target, env):
     partitions = pick("partitions.bin", os.path.join(build_dir, "partitions.bin"))
     boot_app0 = pick("boot_app0.bin", os.path.join(framework_dir, "tools", "partitions", "boot_app0.bin"))
     firmware = os.path.join(build_dir, "firmware.bin")
-    out = os.path.join(build_dir, "mergedOTA.bin")
+
+    version = "0.0.0"
+    for define in env.get("CPPDEFINES", []):
+        name = define[0] if isinstance(define, (list, tuple)) else define
+        if name == "SENSEBOX_OS_VERSION":
+            version = define[1].strip('\\"') if isinstance(define, (list, tuple)) else version
+            break
+
+    out = os.path.join(build_dir, "merged-basic-v%s.bin" % version)
 
     # Use the exact same values PlatformIO's own elf2image action used to
     # build firmware.bin, instead of re-deriving them from the board
@@ -54,4 +62,4 @@ def after_build(source, target, env):
     print("Merged image written to %s" % out)
 
 
-env.AddPostAction("$BUILD_DIR/${PROGNAME}.bin", after_build)
+env.AddPostAction("buildprog", after_build)
