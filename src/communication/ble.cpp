@@ -15,7 +15,15 @@ static uint32_t lastActivityMs = 0;
 
 void BLEModule::setup() {
   Serial.println("[BLE] Attempting to initialize BLE...");
-  
+
+  // SenseBoxBLE calls Serial1.begin(115200) without pins. Arduino-ESP32 core 3.x
+  // defaults Serial1 on the ESP32-S2 to GPIO4/5 instead of the XBee socket
+  // (GPIO18/17 as in core 2.x), so the BLE Bee never answers. Open Serial1 on
+  // the XBee pins first; core 3.x reuses previously set pins on the next begin().
+#if defined(PIN_XB1_RXD) && defined(PIN_XB1_TXD)
+  Serial1.begin(115200, SERIAL_8N1, PIN_XB1_RXD, PIN_XB1_TXD);
+#endif
+
   // Try quick detection first with minimal delay
   SenseBoxBLE::start("senseBox-BLE");
   delay(100);  // Short initial delay
