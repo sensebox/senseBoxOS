@@ -13,7 +13,19 @@ void SensorRegistry::registerSensor(const String& sensorType, Sensor* sensor) {
     }
 }
 
+void SensorRegistry::markMissing(const String& sensorType) {
+    missingSensors.insert(sensorType);
+}
+
 float SensorRegistry::readSensor(const String& sensorType, const String& measurement) {
+    float value = readSensorInternal(sensorType, measurement);
+    if (isErrorCode(value)) {
+        lastErrorSensor = sensorType;
+    }
+    return value;
+}
+
+float SensorRegistry::readSensorInternal(const String& sensorType, const String& measurement) {
     // Handle automatic sensor selection for temperature/humidity
     // Users can request "sensor:temperature:temperature", "sensor:humidity:humidity", 
     // "sensor:auto:temperature", "sensor:generic:humidity", etc.
@@ -59,6 +71,12 @@ float SensorRegistry::readSensor(const String& sensorType, const String& measure
             if (fallbackSensor.length() > 0) {
                 return sensors[fallbackSensor]->readValue(measurement);
             }
+        }
+        
+        // Known sensor that was not detected at boot -> most likely not plugged in
+        if (missingSensors.count(actualSensorType)) {
+            logError(ERROR_SENSOR_NOT_CONNECTED, actualSensorType + ":" + measurement);
+            return ERROR_SENSOR_NOT_CONNECTED;
         }
         
         return ERROR_SENSOR_NOT_FOUND;
@@ -116,4 +134,14 @@ void SensorRegistry::pollSensors() {
             s->poll();
         }
     }
+}
+
+String getSensorDisplayName(const String& sensorType) {
+    String t = sensorType;
+    t.toLowerCase();
+    if (t == "bme680") return "Umweltsensor";
+    if (t == "hdc1080") return "Temperatursensor";
+    if (t == "board") return "Lichtsensor";
+    if (t == "accelerometer") return "Bewegungssensor";
+    return "";
 }

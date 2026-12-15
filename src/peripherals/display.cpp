@@ -2,6 +2,8 @@
 #include "logic/eval.h"
 #include "logic/var.h"
 #include "helpers/command_parser.h"
+#include "helpers/error_codes.h"
+#include "helpers/sensor_registry.h"
 #include <SenseBoxBLE.h>
 
 Adafruit_SSD1306 oled(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
@@ -180,7 +182,57 @@ void handleDisplay(String args) {
   
   // Otherwise: evaluate as number
   float num = evalNumber(args);
+  if (isErrorCode(num)) {
+    displaySensorError(num);
+    return;
+  }
   displayNumber((float)num, textSize);  
+}
+
+// Draw one line of text horizontally centered at the given y position
+static void printCentered(const String& text, int y, uint8_t textSize = 1) {
+  oled.setTextSize(textSize);
+  String converted = utf8ToCP437(text);
+  int16_t x1, y1;
+  uint16_t w, h;
+  oled.getTextBounds(converted, 0, 0, &x1, &y1, &w, &h);
+  int x = (SCREEN_WIDTH - (int)w) / 2;
+  oled.setCursor(x < 0 ? 0 : x, y);
+  oled.println(converted);
+}
+
+void displaySensorError(float errorCode) {
+  initDisplay();
+  if (!oledInitialized) return;
+
+  String sensorName = getSensorDisplayName(sensorRegistry.getLastErrorSensor());
+
+  oled.clearDisplay();
+  oled.setTextColor(SSD1306_WHITE, SSD1306_BLACK);
+  printCentered("! Sensor-Fehler !", 2);
+  if (sensorName.length() > 0) {
+    printCentered(sensorName, 16);
+  }
+  printCentered(getUserErrorTitle(errorCode), 28);
+
+  // Hint may be too long for one line (21 chars at size 1): wrap at a space
+  String hint = getUserErrorHint(errorCode);
+  const int maxChars = SCREEN_WIDTH / 6;
+  if ((int)hint.length() > maxChars) {
+    int split = hint.lastIndexOf(' ', maxChars);
+    if (split <= 0) split = maxChars;
+    String first = hint.substring(0, split);
+    String second = hint.substring(split);
+    second.trim();
+    printCentered(first, 42);
+    printCentered(second, 52);
+  } else {
+    printCentered(hint, 46);
+  }
+
+  oled.display();
+  // Next display() call starts again at the top
+  displayTextY = 0;
 }
 
 // Global device ID variable
@@ -406,6 +458,10 @@ void handleDisplayMeasurement(String args) {
 
   // Evaluate the value (could be sensor reading or numeric expression)
   float value = evalNumber(valuePart);
+  if (isErrorCode(value)) {
+    displaySensorError(value);
+    return;
+  }
 
   // Display the measurement with chosen precision
   displayMeasurement(value, namePart, unitPart, decimals);

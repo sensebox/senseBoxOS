@@ -21,6 +21,8 @@ String getErrorMessage(float errorCode) {
             return "Empty or invalid parameter";
         case (int)ERROR_COMMUNICATION_FAILED:
             return "Communication with sensor failed";
+        case (int)ERROR_SENSOR_NOT_CONNECTED:
+            return "Sensor not connected (not detected at boot)";
         case (int)ERROR_UNKNOWN:
         default:
             return "Unknown error";
@@ -68,6 +70,8 @@ bool isRecoverableError(float errorCode) {
 
 String getRecoveryAction(float errorCode) {
     switch ((int)errorCode) {
+        case (int)ERROR_SENSOR_NOT_CONNECTED:
+            return "Check cable and connector, then restart the senseBox";
         case (int)ERROR_SENSOR_INIT_FAILED:
             return "Check sensor wiring, power supply, and I2C connections";
         case (int)ERROR_SENSOR_READ_FAILED:
@@ -82,5 +86,45 @@ String getRecoveryAction(float errorCode) {
             return "Use format: sensor:type:measurement (e.g., sensor:hdc1080:temperature)";
         default:
             return "";
+    }
+}
+
+String getUserErrorTitle(float errorCode) {
+    switch ((int)errorCode) {
+        case (int)ERROR_SENSOR_NOT_CONNECTED:
+        case (int)ERROR_SENSOR_INIT_FAILED:
+        case (int)ERROR_COMMUNICATION_FAILED:
+            return "nicht gefunden";
+        case (int)ERROR_SENSOR_READ_FAILED:
+            return "Messfehler";
+        case (int)ERROR_SENSOR_NOT_FOUND:
+            return "Unbekannter Sensor";
+        case (int)ERROR_MEASUREMENT_NOT_SUPPORTED:
+            return "Messwert unbekannt";
+        case (int)ERROR_INVALID_COMMAND:
+        case (int)ERROR_EMPTY_PARAMETER:
+            return "Befehl fehlerhaft";
+        default:
+            return "Unbekannter Fehler";
+    }
+}
+
+String getUserErrorHint(float errorCode) {
+    switch ((int)errorCode) {
+        case (int)ERROR_SENSOR_NOT_CONNECTED:
+        case (int)ERROR_SENSOR_INIT_FAILED:
+        case (int)ERROR_COMMUNICATION_FAILED:
+            return "Kabel und Anschluss prüfen";
+        case (int)ERROR_SENSOR_READ_FAILED:
+            return "Kabel prüfen, neu starten";
+        case (int)ERROR_SENSOR_NOT_FOUND:
+            return "Namen im Code prüfen";
+        case (int)ERROR_MEASUREMENT_NOT_SUPPORTED:
+            return "Messwert im Code prüfen";
+        case (int)ERROR_INVALID_COMMAND:
+        case (int)ERROR_EMPTY_PARAMETER:
+            return "Code prüfen";
+        default:
+            return "Neu starten";
     }
 }

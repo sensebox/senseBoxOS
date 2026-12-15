@@ -27,3 +27,8 @@ void SerialModule::sendValue(const String& label, float value) {
     // Distinctive prefix so the host can filter data lines from debug output
     Serial.printf("DATA:%s=%.2f\n", label.c_str(), value);
 }
+
+void SerialModule::sendError(const String& label, const String& message) {
+    // Separate prefix so hosts filtering on "DATA:" don't treat this as a value
+    Serial.printf("ERROR:%s=%s\n", label.c_str(), message.c_str());
+}

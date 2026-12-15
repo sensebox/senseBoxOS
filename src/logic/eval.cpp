@@ -1,5 +1,6 @@
 #include "logic/eval.h"
 #include "helpers/command_parser.h"
+#include "helpers/error_codes.h"
 #include "helpers/sensor_registry.h"
 #include "logic/var.h"
 #include "peripherals/button.h"
@@ -93,6 +94,9 @@ float evalNumber(String expr) {
     String right = expr.substring(opPos + 1); right.trim();
     float l = evalNumber(left);
     float r = evalNumber(right);
+    // Propagate sensor error codes so they are still recognizable after arithmetic
+    if (isErrorCode(l)) return l;
+    if (isErrorCode(r)) return r;
     switch (op) { case '+': return l+r; case '-': return l-r; case '*': return l*r; case '/': return (r!=0)? l/r : 0; }
   }
   

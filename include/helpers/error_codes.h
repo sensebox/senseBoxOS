@@ -18,6 +18,26 @@
 #define ERROR_NULL_POINTER -993.0f
 #define ERROR_EMPTY_PARAMETER -992.0f
 #define ERROR_COMMUNICATION_FAILED -991.0f
+#define ERROR_SENSOR_NOT_CONNECTED -990.0f  // known sensor, but not detected at boot
+
+/**
+ * Check if a value is exactly one of the defined error codes.
+ * Unlike isError(), negative measurements (e.g. -5 °C) are NOT treated as errors.
+ */
+inline bool isErrorCode(float value) {
+    if (value > -990.0f || value < -999.0f) return false;
+    return value == (float)(int)value;
+}
+
+/**
+ * Short, user-facing (German) error title for the display, e.g. "nicht gefunden".
+ */
+String getUserErrorTitle(float errorCode);
+
+/**
+ * Short, user-facing (German) hint what to do, e.g. "Kabel und Anschluss prüfen".
+ */
+String getUserErrorHint(float errorCode);
 
 /**
  * Check if a value represents an error

@@ -41,6 +41,7 @@ void setup() {
     sensorRegistry.registerSensor("bme680", &BME680Sensor);
   } else {
     Serial.println("BME680 not available - sensor not registered");
+    sensorRegistry.markMissing("bme680");
   }
   
   // Initialize and register light sensor

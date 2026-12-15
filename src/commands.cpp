@@ -4,6 +4,8 @@
 #include "logic/time.h"
 #include "logic/eval.h"
 #include "helpers/command_parser.h"
+#include "helpers/error_codes.h"
+#include "helpers/sensor_registry.h"
 #include "communication/ble.h"
 #include "communication/serial.h"
 
@@ -63,18 +65,30 @@ void handleSendBLE(String args) {
 // Send a measured value back to the host over Serial.
 // Example: sendSerial(sensor:bme680:temperature, temp)
 // The optional identifier is used as the label: DATA:<identifier>=<value>.
+// Send a value, or a readable error message if the value is a sensor error code.
+static void sendSerialValueOrError(const String& label, float value) {
+  if (isErrorCode(value)) {
+    String sensor = getSensorDisplayName(sensorRegistry.getLastErrorSensor());
+    String message = getUserErrorTitle(value) + " - " + getUserErrorHint(value);
+    if (sensor.length() > 0) message = sensor + ": " + message;
+    serialModule.sendError(label, message);
+    return;
+  }
+  serialModule.sendValue(label, value);
+}
+
 void handleSendSerial(String args) {
   args.trim();
   int sep = findArgSeparator(args);
   if (sep == -1) {
     // No identifier provided: use the expression itself as the label.
-    serialModule.sendValue(args, evalNumber(args));
+    sendSerialValueOrError(args, evalNumber(args));
     return;
   }
   String expr = args.substring(0, sep); expr.trim();
   String idStr = args.substring(sep + 1); idStr.trim();
   float value = evalNumber(expr);
-  serialModule.sendValue(idStr, value);
+  sendSerialValueOrError(idStr, value);
 }
 
 void setupCommandMap() {

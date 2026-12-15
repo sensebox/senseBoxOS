@@ -24,6 +24,7 @@ void displayDeviceID();
 void displaySerialOnlyMode();
 void displayMeasurement(float value, const String& sensorName, const String& unit, int decimals = 2);
 void handleDisplayMeasurement(String args);
+void displaySensorError(float errorCode);
 
 // Pixel drawing functions
 void drawPixel(int x, int y, uint16_t color = SSD1306_WHITE);

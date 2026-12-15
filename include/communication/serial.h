@@ -10,6 +10,7 @@ public:
     void loop() override;
     // Send a measurement value back to the connected host via Serial
     void sendValue(const String& label, float value);
+    void sendError(const String& label, const String& message);
 };
 
 extern SerialModule serialModule;
