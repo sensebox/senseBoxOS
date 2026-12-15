@@ -82,6 +82,8 @@ void setupCommandMap() {
   commandMap["clearDisplay"] = handleClearDisplay;
   commandMap["displayMeasurement"] = handleDisplayMeasurement;
   commandMap["drawPixel"] = handleDrawPixel;
+  commandMap["displayPrintRect"] = handleDisplayPrintRect;
+  commandMap["displayBitmap"] = handleDisplayBitmap;
   commandMap["drawBitmap"] = handleDrawBitmap;
   commandMap["displayMatrix"] = handleDisplayMatrix;
   commandMap["led"]     = handleLed;

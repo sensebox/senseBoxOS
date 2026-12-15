@@ -28,6 +28,10 @@ void handleDisplayMeasurement(String args);
 // Pixel drawing functions
 void drawPixel(int x, int y, uint16_t color = SSD1306_WHITE);
 void handleDrawPixel(String args);
+void displayPrintRect(int x, int y);
+void handleDisplayPrintRect(String args);
+void displayBitmap(const String& bitmapStr);
+void handleDisplayBitmap(String args);
 void refreshDisplay();
 
 // Bitmap drawing functions
